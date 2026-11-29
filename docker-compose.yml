@@ -1,0 +1,52 @@
+services:
+  mysql-estudiantes:
+    image: mysql:8.0
+    container_name: xyz-mysql-estudiantes
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_estudiantes
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./servicio-estudiantes/database/estudiantes.sql:/docker-entrypoint-initdb.d/init.sql
+
+  mysql-cursos:
+    image: mysql:8.0
+    container_name: xyz-mysql-cursos
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_cursos
+    ports:
+      - "3308:3306"
+    volumes:
+      - ./servicio-cursos/database/cursos.sql:/docker-entrypoint-initdb.d/init.sql
+
+  servicio-estudiantes:
+    build: ./servicio-estudiantes
+    container_name: xyz-servicio-estudiantes
+    restart: unless-stopped
+    environment:
+      DB_HOST: mysql-estudiantes
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: db_estudiantes
+    ports:
+      - "8001:8001"
+    depends_on:
+      - mysql-estudiantes
+
+  servicio-cursos:
+    build: ./servicio-cursos
+    container_name: xyz-servicio-cursos
+    restart: unless-stopped
+    environment:
+      DB_HOST: mysql-cursos
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: db_cursos
+    ports:
+      - "8002:8002"
+    depends_on:
+      - mysql-cursos
